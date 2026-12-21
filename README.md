@@ -16,6 +16,7 @@ Windows only gives you a brightness slider for the built-in laptop panel. Lumina
 - Dark Windows 11-style UI with rounded corners.
 - Mouse wheel (2% steps), arrow keys (1%), PageUp/PageDown (10%), and `Esc` to close.
 - Picks up monitors being plugged in or unplugged ("Refresh screens" in the right-click menu forces it).
+- Refreshes the screen list after waking from sleep, with a delayed recheck for monitors that reconnect slowly.
 - Optional "Start with Windows".
 - No background polling and no network access.
 

@@ -11,10 +11,14 @@ sealed class TrayApp : ApplicationContext
     readonly BrightnessPopup popup = new();
     readonly ToolStripMenuItem startupItem;
     List<DisplayItem> displays = [];
-    bool displaysChanged = true;
+    readonly System.Threading.Timer resumeRefreshTimer;
+    volatile bool displaysChanged = true;
 
     public TrayApp()
     {
+        resumeRefreshTimer = new System.Threading.Timer(
+            _ => displaysChanged = true, null, Timeout.Infinite, Timeout.Infinite);
+
         startupItem = new ToolStripMenuItem("Start with Windows", null, (_, _) => ToggleStartup()) { Checked = IsStartupEnabled() };
 
         var menu = new ContextMenuStrip { Renderer = new DarkMenuRenderer(), BackColor = Theme.Card, ForeColor = Theme.Text, ShowImageMargin = true };
@@ -33,9 +37,18 @@ sealed class TrayApp : ApplicationContext
         tray.MouseClick += OnTrayClick;
 
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
+        SystemEvents.PowerModeChanged += OnPowerModeChanged;
     }
 
     void OnDisplaySettingsChanged(object? sender, EventArgs e) => displaysChanged = true;
+
+    void OnPowerModeChanged(object? sender, PowerModeChangedEventArgs e)
+    {
+        if (e.Mode != PowerModes.Resume) return;
+
+        displaysChanged = true;
+        resumeRefreshTimer.Change(TimeSpan.FromSeconds(2), Timeout.InfiniteTimeSpan);
+    }
 
     void OnTrayClick(object? sender, MouseEventArgs e)
     {
@@ -100,6 +113,8 @@ sealed class TrayApp : ApplicationContext
     protected override void ExitThreadCore()
     {
         SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
+        SystemEvents.PowerModeChanged -= OnPowerModeChanged;
+        resumeRefreshTimer.Dispose();
         tray.Visible = false;
         tray.Dispose();
         popup.Dispose();
