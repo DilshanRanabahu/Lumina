@@ -1,5 +1,9 @@
 # Lumina
 
+<p align="center">
+  <img src="docs/lumina-logo.gif" alt="Animated Lumina logo with a glowing sun mark and LUMINA wordmark" width="900">
+</p>
+
 A small Windows tray app that controls the brightness of your laptop screen and your external monitor **separately**, from one dark, Windows 11-style popup.
 
 Windows only gives you a brightness slider for the built-in laptop panel. Lumina adds a slider for each external monitor too, by talking to the monitor directly over DDC/CI, so you don't have to dig through the monitor's on-screen buttons.
